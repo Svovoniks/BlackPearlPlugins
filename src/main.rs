@@ -192,16 +192,15 @@ impl Request {
             self.version == 1,
             "Unsupported acquisition protocol version."
         );
-        let kind = self.content_type.as_str();
-        let supported = match provider {
-            Provider::Eztv => kind == "show",
-            Provider::SubsPlease | Provider::TokyoToshokan => kind == "anime",
-            Provider::TheRARBG => matches!(kind, "show" | "movie"),
+        let supported = match (provider, self.content_type.as_str()) {
+            // BlackPearl uses "anime" for both films and series.
+            (Provider::SubsPlease | Provider::TokyoToshokan, "anime") => true,
+            (Provider::Eztv | Provider::TheRARBG, "show") => self.scope != Scope::Movie,
+            (Provider::TheRARBG, "movie") => self.scope == Scope::Movie,
+            _ => false,
         };
         ensure!(
-            supported
-                && (self.scope == Scope::Movie) == (kind == "movie")
-                && !self.title.trim().is_empty(),
+            supported && !self.title.trim().is_empty(),
             "Unsupported content type or missing title."
         );
         if matches!(self.action, None | Some(Action::Acquire)) {

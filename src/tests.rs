@@ -276,6 +276,55 @@ fn feed(rows: &[(&str, char)]) -> String {
 }
 
 #[test]
+fn anime_movies_require_the_exact_title_and_year_for_both_providers() -> Result<()> {
+    let mut f = subs();
+    let rows = [
+        ("Test Show (2024) [1080p]", 'a'),
+        ("Test Show (2023) [1080p]", 'b'),
+        ("Test Show Again (2024) [1080p]", 'c'),
+        ("Test Show (2024) S01E02 [1080p]", 'd'),
+    ];
+    f.page(
+        "https://www.tokyotosho.info/rss.php?filter=1&terms=Test%20Show",
+        feed(&rows),
+    );
+    let episodes = rows.map(|(title, id)| {
+        (
+            title,
+            json!({"downloads":[{"res":1080,"magnet":magnet(id)}]}),
+        )
+    });
+    f.page(API, json!({"episode":HashMap::from(episodes)}));
+    for provider in [Provider::TokyoToshokan, Provider::SubsPlease] {
+        let mut r: Request = serde_json::from_value(json!({
+            "version":1, "scope":"movie", "contentType":"anime", "episodes":[],
+            "name":"Test Show (2024)", "title":"Test Show", "year":2024,
+            "targetDirectory":"library", "action":"releases"
+        }))?;
+        let reply = browse(&mut f, provider, &r)?;
+        let choices = reply["choices"].as_array().unwrap();
+        assert_eq!(choices.len(), 1);
+        assert_eq!(choices[0]["id"], magnet('a'));
+        assert_eq!(choices[0]["episode"], "Movie");
+        assert_eq!(choices[0]["matches"], true);
+        r.action = Some(Action::Acquire);
+        r.selected_releases = Some(vec![magnet('a')]);
+        execute(
+            &mut f,
+            provider,
+            &r,
+            &Settings::default(),
+            |jobs, dir, _| {
+                assert_eq!(jobs, [magnet('a')]);
+                assert_eq!(dir, Path::new("library"));
+                Ok("Sent.")
+            },
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
 fn tokyo_rss_deduplication_filters_and_manual_packs() -> Result<()> {
     let mut r = request("anime", "Test & Show");
     let mut f = Fixtures::default();
