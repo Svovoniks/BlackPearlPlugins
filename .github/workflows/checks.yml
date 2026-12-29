@@ -1,13 +1,22 @@
 name: Plugin checks
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
+permissions:
+  contents: read
+
 jobs:
   sparrow:
-    runs-on: windows-latest
-    timeout-minutes: 15
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Sparrow provider checks
-        shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/run.ps1
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - name: Check catalog files and executable permissions
+        if: runner.os == 'Linux'
+        run: |
+          test -x plugins/sparrow-runtime/sparrow
+          sha256sum -c catalog.sha256

@@ -1,2 +1,3 @@
 plugins/**/settings.json
 artifacts/
+/target/

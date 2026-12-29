@@ -1,0 +1,7 @@
+*.rs text eol=lf
+*.sh text eol=lf
+Cargo.toml text eol=lf
+Cargo.lock text eol=lf
+catalog.sha256 text eol=lf
+plugins/sparrow-runtime/sparrow binary
+plugins/sparrow-runtime/sparrow.exe binary
