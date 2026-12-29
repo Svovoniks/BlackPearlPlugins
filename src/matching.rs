@@ -122,9 +122,6 @@ impl<'a> Matcher<'a> {
         let Some(year) = self.request.year else {
             return false;
         };
-        if re!(r"(?i)\bS\d+E\d+").is_match(title) {
-            return false;
-        }
         re!(r"(?:19|20)[0-9]{2}").find_iter(title).any(|m| {
             let prefix = &title[..m.start()];
             let suffix = &title[m.end()..];
@@ -132,6 +129,11 @@ impl<'a> Matcher<'a> {
                 && !suffix.starts_with(|c: char| c.is_ascii_digit())
                 && m.as_str().parse() == Ok(year)
                 && self.keys.contains(&key(prefix))
+                // Only inspect the suffix. A dash can introduce the film's year,
+                // and a full resolution such as 1920x1080 is not an episode code.
+                && !re!(r"(?i)(?:^|[^a-z0-9])(?:S\d+E\d+|\d{1,2}x\d{1,3}(?:\D|$))").is_match(suffix)
+                && !(self.request.content_type == "anime"
+                    && re!(r"(?i)\s+-\s+[0-9]{1,4}(?:v[0-9]+)?(?:[^a-z0-9]|$)").is_match(suffix))
         })
     }
 

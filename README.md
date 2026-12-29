@@ -36,11 +36,11 @@ You can adjust the search and selections at any time.
 3. Use the options beside the list to choose a quality, set a provider page, build
    a filter from a selected release, or adjust anime numbering. The release list
    reloads on its own when an option changes.
-4. Click releases to tick them, or use **Select best matches** to tick the best
-   release of each requested episode. Those releases appear first. Any listed
-   release can be ticked and downloaded, including several versions of an episode,
-   another quality or an episode that wasn't requested. The picker warns about
-   those ticks but doesn't stop them.
+4. Choose one matching release per episode or film, or use **Select best matches**.
+   BlackPearl disables **Download** if you tick multiple versions of the same
+   episode or a release that does not match the request. To choose a different
+   quality, change the quality setting first. You can also tick season packs
+   and specials without episode numbers after checking their titles.
 5. Choose **Download**. Browsing and option changes never download.
 
 Release lists exclude unrelated titles and, for movies, different release years.
@@ -52,9 +52,9 @@ change which releases are eligible to download. Other qualities of the same titl
 so you can change the quality setting. Their rows explain the difference. If the
 provider only returns other titles, the picker reports no releases found.
 
-**Remember choices for this title** saves the selected provider, title, source URL,
+**Remember these options** saves the selected provider, title, source URL,
 quality, filter and numbering for that title and season in BlackPearl's profile.
-It does not save a download selection: every run asks you to confirm releases.
+The manual picker asks you to confirm releases each time.
 BlackPearl already knows the missing episodes from your library, so you do not
 need to tell it the last episode you have.
 

@@ -283,6 +283,11 @@ fn anime_movies_require_the_exact_title_and_year_for_both_providers() -> Result<
         ("Test Show (2023) [1080p]", 'b'),
         ("Test Show Again (2024) [1080p]", 'c'),
         ("Test Show (2024) S01E02 [1080p]", 'd'),
+        ("Test Show (2024) - 02 [1080p]", 'e'),
+        ("Test Show (2024) 1x02 [1080p]", 'f'),
+        ("Test Show (2024) - 02v2 [1080p]", '1'),
+        ("Test Show (2024) - 02.5 [1080p]", '2'),
+        ("Test Show - 2024 [1920x1080] [1080p]", '3'),
     ];
     f.page(
         "https://www.tokyotosho.info/rss.php?filter=1&terms=Test%20Show",
@@ -303,11 +308,21 @@ fn anime_movies_require_the_exact_title_and_year_for_both_providers() -> Result<
         }))?;
         let reply = browse(&mut f, provider, &r)?;
         let choices = reply["choices"].as_array().unwrap();
-        assert_eq!(choices.len(), 1);
+        assert_eq!(choices.len(), 2, "{provider:?} {choices:?}");
         assert_eq!(choices[0]["id"], magnet('a'));
-        assert_eq!(choices[0]["episode"], "Movie");
-        assert_eq!(choices[0]["matches"], true);
+        assert_eq!(choices[1]["id"], magnet('3'));
+        for choice in choices {
+            assert_eq!(choice["episode"], "Movie");
+            assert_eq!(choice["matches"], true);
+        }
         r.action = Some(Action::Acquire);
+        r.selected_releases = Some(vec![magnet('e')]);
+        assert!(
+            browse(&mut f, provider, &r)
+                .unwrap_err()
+                .to_string()
+                .contains("no longer listed")
+        );
         r.selected_releases = Some(vec![magnet('a')]);
         execute(
             &mut f,
