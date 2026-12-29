@@ -6,7 +6,7 @@
   "contentTypes": ["show"],
   "interactive": true,
   "settingsSchema": "../sparrow-runtime/settings.schema.json",
-  "command": "../sparrow-runtime/acquire.ps1",
-  "arguments": ["-Provider", "EZTV"],
+  "command": "../sparrow-runtime/sparrow",
+  "arguments": ["--provider", "EZTV"],
   "timeoutSeconds": 300
 }

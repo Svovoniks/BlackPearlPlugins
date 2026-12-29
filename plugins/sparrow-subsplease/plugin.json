@@ -6,7 +6,7 @@
   "contentTypes": ["anime"],
   "interactive": true,
   "settingsSchema": "../sparrow-runtime/settings.schema.json",
-  "command": "../sparrow-runtime/acquire.ps1",
-  "arguments": ["-Provider", "SubsPlease"],
+  "command": "../sparrow-runtime/sparrow",
+  "arguments": ["--provider", "SubsPlease"],
   "timeoutSeconds": 300
 }

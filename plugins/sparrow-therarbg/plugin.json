@@ -6,7 +6,7 @@
   "contentTypes": ["show", "movie"],
   "interactive": true,
   "settingsSchema": "../sparrow-runtime/settings.schema.json",
-  "command": "../sparrow-runtime/acquire.ps1",
-  "arguments": ["-Provider", "TheRARBG"],
+  "command": "../sparrow-runtime/sparrow",
+  "arguments": ["--provider", "TheRARBG"],
   "timeoutSeconds": 300
 }
